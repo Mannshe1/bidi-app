@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 import AccueilClient from './AccueilClient'
+import Footer from '@/components/Footer'
 
 async function DonneesAccueil() {
   // On récupère les restaurants ET leurs photos liées via la relation
@@ -23,7 +24,7 @@ async function DonneesAccueil() {
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#F7F3EC] text-[#1F2420] pb-20 font-sans w-full">
+    <main className="min-h-screen bg-[#F7F3EC] text-[#1F2420] font-sans w-full flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-10 flex items-center justify-between px-4 md:px-8 h-16 bg-[#F7F3EC] border-b-[1.5px] border-[#D8D2C6]">
         <a href="#" className="w-9 h-9 flex items-center justify-center bg-[#1F2420] text-[#F7F3EC] rounded-[10px] font-serif font-semibold text-2xl">
@@ -34,11 +35,14 @@ export default function Home() {
         </a>
       </header>
 
-      <div className="px-4 md:px-8 pt-12 max-w-7xl mx-auto">
+      <div className="px-4 md:px-8 pt-12 pb-20 max-w-7xl mx-auto flex-1 w-full">
         <Suspense fallback={<p className="text-center text-[#6f6c64] mt-10">Chargement des adresses...</p>}>
           <DonneesAccueil />
         </Suspense>
       </div>
+
+      {/* Le Footer est ajouté ici, à l'intérieur du main */}
+      <Footer />
     </main>
   )
 }
