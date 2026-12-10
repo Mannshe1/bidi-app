@@ -16,12 +16,12 @@ type Restaurant = {
   whatsapp: string | null
   livraison: boolean
   image_url: string | null
+  numero_ordre?: number
 }
 
 export default function FicheRestaurant({ resto, onClose, photosSupp = [] }: { resto: Restaurant | null, onClose: () => void, photosSupp?: string[] }) {
   const [photoActive, setPhotoActive] = useState(0)
   
-  // États pour le signalement
   const [showSignalement, setShowSignalement] = useState(false)
   const [motif, setMotif] = useState('')
   const [message, setMessage] = useState('')
@@ -92,7 +92,6 @@ export default function FicheRestaurant({ resto, onClose, photosSupp = [] }: { r
 
           <div className="overflow-y-auto pb-24 md:pb-0 flex flex-col md:flex-row h-full">
             
-            {/* Galerie Photos */}
             <div className="relative w-full md:w-1/2 bg-[#D8D2C6] flex flex-col">
               <div className="relative aspect-[4/3] md:aspect-auto md:flex-1 overflow-hidden flex items-center justify-center">
                 {photoActuelle ? (
@@ -149,11 +148,13 @@ export default function FicheRestaurant({ resto, onClose, photosSupp = [] }: { r
               )}
             </div>
 
-            {/* Contenu texte */}
             <div className="w-full md:w-1/2 flex flex-col p-6">
               <div className="flex justify-between items-start">
                 <div>
-                  <p className="font-serif italic font-semibold text-2xl text-[#1F2420] m-0">N° 01</p>
+                  {/* Affichage du numéro fixe */}
+                  <p className="font-serif italic font-semibold text-2xl text-[#1F2420] m-0">
+                    N° {resto.numero_ordre ? String(resto.numero_ordre).padStart(2, '0') : '01'}
+                  </p>
                   <h2 className="font-serif font-semibold text-[36px] leading-tight m-0 mt-1">{resto.nom}</h2>
                   <p className="text-[12px] font-semibold tracking-wider uppercase text-[#6f6c64] mt-2 m-0">
                     {resto.quartier} · {resto.horaires}
@@ -243,7 +244,6 @@ export default function FicheRestaurant({ resto, onClose, photosSupp = [] }: { r
             </div>
           </div>
 
-          {/* Modale de signalement */}
           {showSignalement && (
             <div className="absolute inset-0 bg-white/95 z-50 flex flex-col p-6 rounded-t-[20px] md:rounded-[20px]">
               <h3 className="font-serif font-semibold text-2xl mb-4">Signaler un problème</h3>

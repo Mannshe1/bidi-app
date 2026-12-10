@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 import AccueilClient from './AccueilClient'
 import Footer from '@/components/Footer'
+import BottomNav from '@/components/BottomNav'
 
 async function DonneesAccueil() {
   // On récupère les restaurants ET leurs photos liées via la relation
@@ -35,14 +36,18 @@ export default function Home() {
         </a>
       </header>
 
-      <div className="px-4 md:px-8 pt-12 pb-20 max-w-7xl mx-auto flex-1 w-full">
+      {/* Contenu principal avec marge en bas pour la BottomNav sur mobile */}
+      <div className="px-4 md:px-8 pt-12 pb-24 md:pb-20 max-w-7xl mx-auto flex-1 w-full">
         <Suspense fallback={<p className="text-center text-[#6f6c64] mt-10">Chargement des adresses...</p>}>
           <DonneesAccueil />
         </Suspense>
       </div>
 
-      {/* Le Footer est ajouté ici, à l'intérieur du main */}
+      {/* Le Footer est ajouté ici */}
       <Footer />
+      
+      {/* La Bottom Navigation pour mobile */}
+      <BottomNav />
     </main>
   )
 }

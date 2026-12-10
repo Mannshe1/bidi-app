@@ -18,7 +18,8 @@ type Restaurant = {
   est_valide: boolean
   image_url: string | null
   created_at?: string
-  photos?: { url: string }[] // <-- Ajout du tableau de photos
+  numero_ordre?: number
+  photos?: { url: string }[]
 }
 
 export default function AccueilClient({ restaurantsInitiaux }: { restaurantsInitiaux: Restaurant[] }) {
@@ -199,7 +200,10 @@ export default function AccueilClient({ restaurantsInitiaux }: { restaurantsInit
               </button>
             </div>
             <div>
-              <p className="font-serif italic font-semibold text-2xl text-[#1F2420] m-0">N° 0{index + 1}</p>
+              {/* Affichage du numéro fixe */}
+              <p className="font-serif italic font-semibold text-2xl text-[#1F2420] m-0">
+                N° {resto.numero_ordre ? String(resto.numero_ordre).padStart(2, '0') : '01'}
+              </p>
               <h2 className="font-serif font-semibold text-2xl mt-1 m-0">{resto.nom}</h2>
               <p className="text-[12px] font-semibold tracking-wider uppercase text-[#6f6c64] mt-2 m-0">
                 {resto.quartier} · {resto.horaires}
@@ -213,7 +217,6 @@ export default function AccueilClient({ restaurantsInitiaux }: { restaurantsInit
         )}
       </div>
 
-      {/* On passe les photos supplémentaires à la fiche */}
       <FicheRestaurant 
         resto={restoSelectionne} 
         onClose={() => setRestoSelectionne(null)} 

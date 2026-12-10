@@ -23,7 +23,6 @@ export default function AjouterRestaurant() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const files = Array.from(e.target.files)
-      // On limite à 3 photos supplémentaires (pour un total de 4 avec la photo de couverture)
       setPhotosSupp(files.slice(0, 3))
     }
   }
@@ -52,18 +51,23 @@ export default function AjouterRestaurant() {
     const urlsPhotosSupp: string[] = []
 
     try {
-      // 1. Upload de la photo de couverture
       if (imageFile) {
         imageUrl = await uploadImage(imageFile)
       }
 
-      // 2. Upload des photos supplémentaires
       for (const photo of photosSupp) {
         const url = await uploadImage(photo)
         urlsPhotosSupp.push(url)
       }
 
-      // 3. Enregistrement du restaurant
+      // 1. Récupérer le nombre actuel de restaurants pour définir le prochain numéro
+      const { count } = await supabase
+        .from('restaurants')
+        .select('*', { count: 'exact', head: true })
+      
+      const prochainNumero = (count || 0) + 1
+
+      // 2. Enregistrement du restaurant avec son numéro fixe
       const nouveauRestaurant = {
         nom: formData.get('nom'),
         quartier: formData.get('quartier'),
@@ -73,11 +77,12 @@ export default function AjouterRestaurant() {
         horaires: formData.get('horaires'),
         prix: formData.get('prix'),
         telephone: formData.get('telephone'),
-        whatsapp: formData.get('whatsapp') || formData.get('telephone'), // Si pas de whatsapp, on prend le tel
+        whatsapp: formData.get('whatsapp') || formData.get('telephone'),
         livraison: livraison,
         proprietaire_id: user?.id,
         est_valide: false,
-        image_url: imageUrl
+        image_url: imageUrl,
+        numero_ordre: prochainNumero // <-- Le numéro fixe
       }
 
       const { data: restoData, error: restoError } = await supabase
@@ -88,7 +93,6 @@ export default function AjouterRestaurant() {
 
       if (restoError) throw restoError
 
-      // 4. Enregistrement des photos supplémentaires dans la table 'photos'
       if (urlsPhotosSupp.length > 0 && restoData) {
         const photosToInsert = urlsPhotosSupp.map(url => ({
           restaurant_id: restoData.id,
@@ -120,30 +124,17 @@ export default function AjouterRestaurant() {
       </header>
 
       <form onSubmit={handleSubmit} className="p-4 space-y-4">
-        {/* Photos */}
         <div className="p-4 bg-white border-2 border-[#D8D2C6] rounded-xl space-y-4">
           <div>
             <label className="block text-[12px] font-semibold tracking-wider uppercase text-[#6f6c64] mb-2">Photo de couverture (Obligatoire)</label>
-            <input 
-              type="file" 
-              accept="image/*" 
-              onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-              className="w-full text-sm text-[#6f6c64] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#1F2420] file:text-[#F7F3EC] hover:file:bg-[#3A403A]"
-            />
+            <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="w-full text-sm text-[#6f6c64] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#1F2420] file:text-[#F7F3EC] hover:file:bg-[#3A403A]" />
           </div>
           <div>
             <label className="block text-[12px] font-semibold tracking-wider uppercase text-[#6f6c64] mb-2">Photos supplémentaires (Max 3)</label>
-            <input 
-              type="file" 
-              accept="image/*" 
-              multiple
-              onChange={handleFileChange}
-              className="w-full text-sm text-[#6f6c64] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#D8D2C6] file:text-[#1F2420] hover:file:bg-[#C0B9AA]"
-            />
+            <input type="file" accept="image/*" multiple onChange={handleFileChange} className="w-full text-sm text-[#6f6c64] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#D8D2C6] file:text-[#1F2420] hover:file:bg-[#C0B9AA]" />
           </div>
         </div>
 
-        {/* Infos de base */}
         <div>
           <label className="block text-[12px] font-semibold tracking-wider uppercase text-[#6f6c64] mb-1">Nom du restaurant</label>
           <input name="nom" required type="text" className="w-full h-12 px-4 bg-white border-2 border-[#D8D2C6] rounded-xl outline-none focus:border-[#1F2420]" />
@@ -185,7 +176,6 @@ export default function AjouterRestaurant() {
           </div>
         </div>
 
-        {/* Contact */}
         <div className="flex gap-2">
           <div className="flex-1">
             <label className="block text-[12px] font-semibold tracking-wider uppercase text-[#6f6c64] mb-1">Téléphone</label>
@@ -197,18 +187,9 @@ export default function AjouterRestaurant() {
           </div>
         </div>
 
-        {/* Livraison */}
         <div className="flex items-center gap-3 p-4 bg-white border-2 border-[#D8D2C6] rounded-xl">
-          <input 
-            type="checkbox" 
-            id="livraison" 
-            checked={livraison}
-            onChange={(e) => setLivraison(e.target.checked)}
-            className="w-6 h-6 accent-[#1F2420]" 
-          />
-          <label htmlFor="livraison" className="font-semibold text-[#1F2420] cursor-pointer">
-            Ce restaurant propose la livraison à domicile
-          </label>
+          <input type="checkbox" id="livraison" checked={livraison} onChange={(e) => setLivraison(e.target.checked)} className="w-6 h-6 accent-[#1F2420]" />
+          <label htmlFor="livraison" className="font-semibold text-[#1F2420] cursor-pointer">Ce restaurant propose la livraison à domicile</label>
         </div>
 
         {erreur && <p className="text-[#C8321E] font-semibold text-sm">{erreur}</p>}
