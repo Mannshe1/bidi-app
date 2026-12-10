@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { supabase } from '@/lib/supabase'
 
 type Restaurant = {
   id: string
@@ -19,20 +20,46 @@ type Restaurant = {
 
 export default function FicheRestaurant({ resto, onClose, photosSupp = [] }: { resto: Restaurant | null, onClose: () => void, photosSupp?: string[] }) {
   const [photoActive, setPhotoActive] = useState(0)
+  
+  // États pour le signalement
+  const [showSignalement, setShowSignalement] = useState(false)
+  const [motif, setMotif] = useState('')
+  const [message, setMessage] = useState('')
+  const [envoiEnCours, setEnvoiEnCours] = useState(false)
+  const [succes, setSucces] = useState('')
 
   if (!resto) return null
 
-  // On compile toutes les photos dans un tableau
   const toutesLesPhotos = [
     ...(resto.image_url ? [resto.image_url] : []),
     ...photosSupp
   ]
 
   const photoActuelle = toutesLesPhotos[photoActive]
-
-  // Préparation du lien WhatsApp avec le message automatique
   const messageWhatsApp = encodeURIComponent(`Bonjour, je vous contacte via l'application BIDI. Je souhaite avoir des informations sur votre établissement.`)
   const lienWhatsApp = `https://wa.me/${resto.whatsapp?.replace(/\D/g, '')}?text=${messageWhatsApp}`
+
+  const envoyerSignalement = async () => {
+    if (!motif) return
+    setEnvoiEnCours(true)
+    
+    const { error } = await supabase.from('signalements').insert([{
+      restaurant_id: resto.id,
+      type_signalement: motif,
+      message: message
+    }])
+    
+    if (!error) {
+      setSucces("Merci ! Votre signalement a bien été pris en compte.")
+      setTimeout(() => {
+        setShowSignalement(false)
+        setSucces('')
+        setMotif('')
+        setMessage('')
+      }, 2000)
+    }
+    setEnvoiEnCours(false)
+  }
 
   return (
     <AnimatePresence>
@@ -83,7 +110,6 @@ export default function FicheRestaurant({ resto, onClose, photosSupp = [] }: { r
                   </div>
                 )}
 
-                {/* Flèches de navigation de la galerie */}
                 {toutesLesPhotos.length > 1 && (
                   <>
                     <button 
@@ -110,7 +136,6 @@ export default function FicheRestaurant({ resto, onClose, photosSupp = [] }: { r
                 )}
               </div>
 
-              {/* Vignettes de la galerie */}
               {toutesLesPhotos.length > 1 && (
                 <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-20">
                   {toutesLesPhotos.map((_, idx) => (
@@ -207,9 +232,67 @@ export default function FicheRestaurant({ resto, onClose, photosSupp = [] }: { r
                     Itinéraire
                   </motion.a>
                 </div>
+
+                <button 
+                  onClick={() => setShowSignalement(true)}
+                  className="text-sm text-[#6f6c64] underline hover:text-[#C8321E] mt-4 text-center"
+                >
+                  Signaler un problème
+                </button>
               </div>
             </div>
           </div>
+
+          {/* Modale de signalement */}
+          {showSignalement && (
+            <div className="absolute inset-0 bg-white/95 z-50 flex flex-col p-6 rounded-t-[20px] md:rounded-[20px]">
+              <h3 className="font-serif font-semibold text-2xl mb-4">Signaler un problème</h3>
+              
+              {succes ? (
+                <div className="p-4 bg-[#A9B99A] text-[#1F2420] rounded-xl font-semibold text-center">
+                  {succes}
+                </div>
+              ) : (
+                <>
+                  <label className="text-sm font-semibold mb-2">Quel est le problème ?</label>
+                  <select 
+                    value={motif} 
+                    onChange={(e) => setMotif(e.target.value)}
+                    className="w-full h-12 px-4 bg-[#F7F3EC] border-2 border-[#D8D2C6] rounded-xl mb-4 outline-none focus:border-[#1F2420]"
+                  >
+                    <option value="">Sélectionnez un motif</option>
+                    <option value="ferme">Le restaurant est fermé</option>
+                    <option value="info_incorrecte">Les informations sont incorrectes</option>
+                    <option value="abus">Contenu inapproprié</option>
+                  </select>
+
+                  <label className="text-sm font-semibold mb-2">Détails (optionnel)</label>
+                  <textarea 
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className="w-full h-24 p-4 bg-[#F7F3EC] border-2 border-[#D8D2C6] rounded-xl mb-4 outline-none focus:border-[#1F2420] resize-none"
+                    placeholder="Expliquez-nous ce qui ne va pas..."
+                  />
+
+                  <div className="flex gap-2 mt-auto">
+                    <button 
+                      onClick={() => setShowSignalement(false)}
+                      className="flex-1 h-[52px] border-2 border-[#D8D2C6] rounded-full font-semibold"
+                    >
+                      Annuler
+                    </button>
+                    <button 
+                      onClick={envoyerSignalement}
+                      disabled={!motif || envoiEnCours}
+                      className="flex-1 h-[52px] bg-[#1F2420] text-[#F7F3EC] rounded-full font-semibold disabled:opacity-50"
+                    >
+                      {envoiEnCours ? 'Envoi...' : 'Envoyer'}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </motion.div>
       </div>
     </AnimatePresence>

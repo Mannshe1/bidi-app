@@ -16,6 +16,10 @@ export default function EspacePro() {
   const [erreur, setErreur] = useState('')
   const [chargement, setChargement] = useState(false)
 
+  // États pour la suppression de compte
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [suppressionEnCours, setSuppressionEnCours] = useState(false)
+
   if (authLoading) return <p className="text-center mt-20">Chargement...</p>
 
   const handleConnexion = async (e: React.FormEvent) => {
@@ -23,7 +27,6 @@ export default function EspacePro() {
     setErreur('')
     setChargement(true)
 
-    // Connexion avec email et mot de passe
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -33,8 +36,21 @@ export default function EspacePro() {
       setErreur("Identifiants incorrects. Vérifiez votre email et mot de passe.")
       setChargement(false)
     } else {
-      // Si succès, le AuthProvider va détecter la connexion et afficher le Dashboard
       setChargement(false)
+    }
+  }
+
+  const supprimerCompte = async () => {
+    setSuppressionEnCours(true)
+    const { error } = await supabase.rpc('delete_user')
+    
+    if (error) {
+      alert("Erreur lors de la suppression. Veuillez réessayer.")
+      setSuppressionEnCours(false)
+    } else {
+      // Déconnexion après suppression
+      await supabase.auth.signOut()
+      router.push('/')
     }
   }
 
@@ -72,17 +88,48 @@ export default function EspacePro() {
           </button>
         </div>
 
-        {/* La liste des restaurants du gérant */}
         <MesRestaurants />
 
         <button 
           onClick={() => supabase.auth.signOut()}
-          className="mt-12 w-full h-[52px] border-2 border-[#D8D2C6] rounded-full font-semibold"
+          className="mt-12 w-full h-[52px] border-2 border-[#D8D2C6] rounded-full font-semibold hover:border-[#1F2420] transition-colors"
         >
           Déconnexion
         </button>
 
-        {/* Bandeau de statut */}
+        {/* Section Suppression de compte */}
+        <div className="mt-16 pt-8 border-t border-[#D8D2C6]">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-[#6f6c64] mb-4">Zone de danger</h3>
+          
+          {!showDeleteConfirm ? (
+            <button 
+              onClick={() => setShowDeleteConfirm(true)}
+              className="w-full h-[52px] border-2 border-[#C8321E] text-[#C8321E] rounded-full font-semibold hover:bg-[#C8321E] hover:text-white transition-colors"
+            >
+              Supprimer mon compte
+            </button>
+          ) : (
+            <div className="p-4 bg-[#C8321E] text-white rounded-2xl">
+              <p className="font-semibold mb-4">Êtes-vous sûr ? Cette action est irréversible et supprimera tous vos restaurants.</p>
+              <div className="flex gap-2">
+                <button 
+                  onClick={() => setShowDeleteConfirm(false)}
+                  className="flex-1 h-[44px] bg-white text-[#C8321E] rounded-full font-semibold"
+                >
+                  Annuler
+                </button>
+                <button 
+                  onClick={supprimerCompte}
+                  disabled={suppressionEnCours}
+                  className="flex-1 h-[44px] bg-[#1F2420] text-white rounded-full font-semibold"
+                >
+                  {suppressionEnCours ? 'Suppression...' : 'Oui, supprimer'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
         <div className="fixed bottom-6 left-0 right-0 px-4 flex justify-center">
           <div className="flex items-center gap-3 w-full max-w-[358px] p-4 bg-[#A9B99A] text-[#1F2420] rounded-[20px]">
             <svg className="w-6 h-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
