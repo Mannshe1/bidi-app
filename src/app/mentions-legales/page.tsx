@@ -2,9 +2,9 @@ import Link from 'next/link'
 
 export default function MentionsLegales() {
   return (
-    <main className="min-h-screen bg-[#F7F3EC] text-[#1F2420] font-sans pb-20">
-      <header className="sticky top-0 z-10 flex items-center px-4 md:px-8 h-16 bg-[#F7F3EC] border-b-[1.5px] border-[#D8D2C6]">
-        <Link href="/" className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-[#D8D2C6] transition-colors">
+    <main className="min-h-screen bg-[var(--bidi-creme)] text-[var(--bidi-encre)] font-sans pb-20">
+      <header className="sticky top-0 z-10 flex items-center px-4 md:px-8 h-16 bg-[var(--bidi-creme)] border-b-[1.5px] border-[var(--bidi-gris)]">
+        <Link href="/" className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-[var(--bidi-gris)] transition-colors">
           <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
         </Link>
         <span className="font-serif font-semibold text-xl ml-2">BIDI</span>
@@ -17,10 +17,10 @@ export default function MentionsLegales() {
         <div className="space-y-6 text-base leading-relaxed text-[#3A403A]">
           <section>
             <h2 className="font-serif font-semibold text-2xl mb-2">1. Éditeur du site</h2>
-            <p>Le site BIDI est édité par : <strong>[À COMPLÉTER PAR L'ADMINISTRATEUR : Nom de l'entreprise]</strong>.</p>
+            <p>Le site BIDI est édité par : <strong>[À COMPLÉTER PAR L&apos;ADMINISTRATEUR : Nom de l&apos;entreprise]</strong>.</p>
             <p>Adresse : <strong>[À COMPLÉTER : Adresse physique à Ebolowa]</strong>.</p>
             <p>Contact : <strong>[À COMPLÉTER : Adresse email de contact]</strong>.</p>
-            <p>Numéro d'immatriculation (RCCM) : <strong>[À COMPLÉTER]</strong>.</p>
+            <p>Numéro d&apos;immatriculation (RCCM) : <strong>[À COMPLÉTER]</strong>.</p>
           </section>
 
           <section>
@@ -35,7 +35,7 @@ export default function MentionsLegales() {
 
           <section>
             <h2 className="font-serif font-semibold text-2xl mb-2">4. Propriété intellectuelle</h2>
-            <p>L'ensemble des contenus présents sur BIDI (textes, logos, photographies) est protégé par le droit d'auteur. Toute reproduction sans autorisation est interdite.</p>
+            <p>L&apos;ensemble des contenus présents sur BIDI (textes, logos, photographies) est protégé par le droit d&apos;auteur. Toute reproduction sans autorisation est interdite.</p>
           </section>
         </div>
       </div>

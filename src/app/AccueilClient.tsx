@@ -44,10 +44,14 @@ export default function AccueilClient({ restaurantsInitiaux }: { restaurantsInit
   }, [placeholders.length])
 
   useEffect(() => {
-    const favorisSauvegardes = localStorage.getItem('bidi-favoris')
-    if (favorisSauvegardes) {
-      setFavoris(JSON.parse(favorisSauvegardes))
+    // Correction : on utilise une fonction pour lire le localStorage
+    const chargerFavoris = () => {
+      const favorisSauvegardes = localStorage.getItem('bidi-favoris')
+      if (favorisSauvegardes) {
+        setFavoris(JSON.parse(favorisSauvegardes))
+      }
     }
+    chargerFavoris()
   }, [])
 
   const toggleFavori = (e: React.MouseEvent, id: string) => {
@@ -94,7 +98,7 @@ export default function AccueilClient({ restaurantsInitiaux }: { restaurantsInit
 
   return (
     <div className="w-full max-w-6xl mx-auto">
-      <div className="w-14 h-3 bg-[#C8321E] rounded-md mb-4"></div>
+      <div className="w-14 h-3 bg-[var(--bidi-piment)] rounded-md mb-4"></div>
       <h1 className="font-serif font-semibold text-[56px] md:text-[72px] leading-[1.15] tracking-tight">
         Ebolowa,<br />à table.
       </h1>
@@ -103,14 +107,14 @@ export default function AccueilClient({ restaurantsInitiaux }: { restaurantsInit
       </p>
 
       <div className="relative mt-8 max-w-2xl">
-        <svg className="absolute left-4 top-3.5 w-6 h-6 z-20" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <svg className="absolute left-4 top-3.5 w-6 h-6 z-20 text-[var(--bidi-encre)]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         
         <input 
           type="search" 
           placeholder="" 
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="relative z-10 w-full h-[52px] pl-[52px] pr-4 bg-white border-2 border-[#D8D2C6] rounded-full text-base outline-none focus:border-[#1F2420]" 
+          className="relative z-10 w-full h-[52px] pl-[52px] pr-4 bg-[var(--bidi-carte)] border-2 border-[var(--bidi-gris)] rounded-full text-base outline-none focus:border-[var(--bidi-encre)]" 
         />
 
         {searchQuery === '' && (
@@ -138,8 +142,8 @@ export default function AccueilClient({ restaurantsInitiaux }: { restaurantsInit
             onClick={() => setFiltreActif(cat.id)}
             className={`px-5 py-3 border-2 rounded-full text-[13px] font-semibold tracking-wider uppercase whitespace-nowrap transition-colors duration-200
               ${filtreActif === cat.id 
-                ? 'border-[#1F2420] bg-[#1F2420] text-[#F7F3EC]' 
-                : 'border-[#D8D2C6] text-[#1F2420] hover:border-[#1F2420]'
+                ? 'border-[var(--bidi-encre)] bg-[var(--bidi-encre)] text-[var(--bidi-papier)]' 
+                : 'border-[var(--bidi-gris)] text-[var(--bidi-encre)] bg-[var(--bidi-carte)] hover:border-[var(--bidi-encre)]'
               }`}
           >
             {cat.label}
@@ -153,10 +157,10 @@ export default function AccueilClient({ restaurantsInitiaux }: { restaurantsInit
             key={resto.id} 
             onClick={() => setRestoSelectionne(resto)}
             whileHover={{ y: -4 }}
-            className="relative block w-full text-left cursor-pointer bg-[#F7F3EC] border-2 border-[#D8D2C6] rounded-[20px] p-4 shadow-sm hover:shadow-md transition-shadow"
+            className="relative block w-full text-left cursor-pointer bg-[var(--bidi-carte)] border-2 border-[var(--bidi-gris)] rounded-[20px] p-4 shadow-sm hover:shadow-md transition-shadow"
             style={{ animationDelay: `${index * 60}ms`, animationFillMode: 'both' }}
           >
-            <div className="aspect-[16/10] bg-[#D8D2C6] rounded-xl mb-4 relative overflow-hidden flex items-center justify-center">
+            <div className="aspect-[16/10] bg-[var(--bidi-sauge-clair)] rounded-xl mb-4 relative overflow-hidden flex items-center justify-center">
               {resto.image_url ? (
                 <motion.img 
                   src={resto.image_url} 
@@ -166,22 +170,19 @@ export default function AccueilClient({ restaurantsInitiaux }: { restaurantsInit
                   className="absolute inset-0 w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm">
-                  <div className="flex gap-1">
-                    <div className="w-2.5 h-2.5 bg-[#A9B99A] rounded-full"></div>
-                    <div className="w-2.5 h-2.5 bg-[#C8321E] rounded-full"></div>
-                  </div>
+                <div className="text-[var(--bidi-encre)] opacity-10 font-serif font-bold text-[120px] select-none">
+                  B
                 </div>
               )}
 
               <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
                 {estNouveau(resto.created_at) && (
-                  <span className="bg-[#C8321E] text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md">
+                  <span className="bg-[var(--bidi-encre)] text-[var(--bidi-papier)] text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md">
                     Nouveau
                   </span>
                 )}
                 {resto.livraison && (
-                  <span className="bg-[#A9B99A] text-[#1F2420] text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md flex items-center gap-1">
+                  <span className="bg-[var(--bidi-sauge-clair)] text-[var(--bidi-feuille)] text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md flex items-center gap-1 border border-[var(--bidi-feuille)]/20">
                     🛵 Livraison
                   </span>
                 )}
@@ -189,10 +190,10 @@ export default function AccueilClient({ restaurantsInitiaux }: { restaurantsInit
 
               <button 
                 onClick={(e) => toggleFavori(e, resto.id)}
-                className="absolute top-2 right-2 w-10 h-10 flex items-center justify-center bg-white/80 backdrop-blur-sm rounded-full hover:bg-white transition-colors z-10"
+                className="absolute top-2 right-2 w-10 h-10 flex items-center justify-center bg-[var(--bidi-carte)]/80 backdrop-blur-sm rounded-full hover:bg-[var(--bidi-carte)] transition-colors z-10"
               >
                 <svg 
-                  className={`w-5 h-5 transition-colors ${favoris.includes(resto.id) ? 'fill-[#C8321E] stroke-[#C8321E]' : 'fill-none stroke-[#1F2420]'}`} 
+                  className={`w-5 h-5 transition-colors ${favoris.includes(resto.id) ? 'fill-[var(--bidi-piment)] stroke-[var(--bidi-piment)]' : 'fill-none stroke-[var(--bidi-encre)]'}`} 
                   strokeWidth="2" viewBox="0 0 24 24"
                 >
                   <path d="M7 3h10v18l-5-4-5 4z"/>
@@ -200,8 +201,7 @@ export default function AccueilClient({ restaurantsInitiaux }: { restaurantsInit
               </button>
             </div>
             <div>
-              {/* Affichage du numéro fixe */}
-              <p className="font-serif italic font-semibold text-2xl text-[#1F2420] m-0">
+              <p className="font-serif italic font-semibold text-2xl text-[var(--bidi-encre)] m-0">
                 N° {resto.numero_ordre ? String(resto.numero_ordre).padStart(2, '0') : '01'}
               </p>
               <h2 className="font-serif font-semibold text-2xl mt-1 m-0">{resto.nom}</h2>

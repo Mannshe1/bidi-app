@@ -2,17 +2,27 @@
 
 /* ============ VARIABLES DE LA CHARTE BIDI ============ */
 :root {
+  /* Couleurs V1.0 (Conservées) */
   --bidi-papier: #F7F3EC;
   --bidi-encre: #1F2420;
   --bidi-gris: #D8D2C6;
   --bidi-piment: #C8321E;
   --bidi-sauge: #A9B99A;
+
+  /* Nouvelles Couleurs (Extension) */
+  --bidi-creme: #F6EFE3;
+  --bidi-carte: #FFFDF8;
+  --bidi-sauge-clair: #E9EEE2;
+  --bidi-feuille: #4F6345;
+  --bidi-miel: #C89B4A; /* Un miel un peu plus foncé pour garantir le contraste WCAG sur fond clair */
 }
 
 body {
-  background-color: var(--bidi-papier);
+  background-color: var(--bidi-creme);
   color: var(--bidi-encre);
 }
+
+/* ============ ANIMATIONS ET EFFETS ============ */
 
 /* 1. Apparition des cartes */
 @keyframes fadeInUp {
@@ -32,4 +42,14 @@ body {
   0% { transform: translateY(0) scale(1); opacity: 0; }
   20% { opacity: 0.6; }
   100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+}
+
+/* 4. Correctif autocomplétion (Chrome) */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--bidi-carte) inset !important;
+  -webkit-text-fill-color: var(--bidi-encre) !important;
+  transition: background-color 5000s ease-in-out 0s;
 }
